@@ -17,12 +17,12 @@ pipeline {
             }
         }
 
-        stage('Run Tests') {
-            steps {
-                echo 'Esecuzione test unitari...'
-                sh 'docker run --rm cpp-hello-world ./run_tests'
-            }
-        }
+		stage('Run Tests') {
+			steps {
+				echo 'Esecuzione test unitari Python...'
+				sh 'docker run --rm cpp-hello-world python3 ./tests/test_main.py'
+			}
+		}
 
         stage('Run Program') {
             steps {
