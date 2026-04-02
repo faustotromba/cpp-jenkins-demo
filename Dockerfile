@@ -1,14 +1,25 @@
-# Immagine base con GCC
 FROM gcc:13
 
-# Directory di lavoro dentro il container
+# Installa Google Test
+RUN apt-get update && apt-get install -y \
+    cmake \
+    libgtest-dev \
+    && cd /usr/src/gtest \
+    && cmake . \
+    && make \
+    && cp lib/*.a /usr/lib
+
 WORKDIR /app
 
-# Copia i sorgenti nel container
 COPY src/ ./src/
+COPY tests/ ./tests/
 
-# Compila il programma
+# Compila il programma principale
 RUN g++ -o hello_world ./src/main.cpp
 
-# Comando di default: esegue il binario
+# Compila ed esegui i test
+RUN g++ -o run_tests ./tests/test_main.cpp ./src/main.cpp \
+    -lgtest -lgtest_main -pthread \
+    -DUNIT_TESTING
+
 CMD ["./hello_world"]

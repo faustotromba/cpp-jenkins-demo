@@ -12,15 +12,29 @@ pipeline {
 
         stage('Build Docker Image') {
             steps {
-                echo 'Costruzione immagine Docker con GCC...'
+                echo 'Costruzione immagine Docker...'
                 sh 'docker build -t cpp-hello-world .'
+            }
+        }
+
+        stage('Run Tests') {
+            steps {
+                echo 'Esecuzione test unitari...'
+                sh 'docker run --rm cpp-hello-world ./run_tests'
             }
         }
 
         stage('Run Program') {
             steps {
-                echo 'Esecuzione del programma C++ nel container...'
-                sh 'docker run --rm cpp-hello-world'
+                echo 'Esecuzione del programma...'
+                sh 'docker run --rm cpp-hello-world ./hello_world'
+            }
+        }
+
+        stage('Save Artifact') {
+            steps {
+                echo 'Salvataggio del binario...'
+                sh 'docker run --rm -v $WORKSPACE/artifacts:/output cpp-hello-world cp ./hello_world /output/'
             }
         }
 
@@ -34,6 +48,7 @@ pipeline {
 
     post {
         success {
+            archiveArtifacts artifacts: 'artifacts/hello_world', fingerprint: true
             echo 'Pipeline completata con successo!'
         }
         failure {
