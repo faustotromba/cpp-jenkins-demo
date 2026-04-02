@@ -31,12 +31,17 @@ pipeline {
             }
         }
 
-        stage('Save Artifact') {
-            steps {
-                echo 'Salvataggio del binario...'
-                sh 'docker run --rm -v $WORKSPACE/artifacts:/output cpp-hello-world cp ./hello_world /output/'
-            }
-        }
+		stage('Save Artifact') {
+			steps {
+				echo 'Salvataggio del binario...'
+				sh '''
+					mkdir -p $WORKSPACE/artifacts
+					docker create --name temp-container cpp-hello-world
+					docker cp temp-container:/app/hello_world $WORKSPACE/artifacts/
+					docker rm temp-container
+				'''
+			}
+		}
 
         stage('Cleanup') {
             steps {
